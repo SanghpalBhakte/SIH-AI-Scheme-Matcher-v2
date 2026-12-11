@@ -5,7 +5,7 @@ demo-hardening pass (August 2026).
 
 ## Recommended demo path (~90 seconds)
 
-1. **Landing (`/`)** — "Find the government schemes you're actually eligible for." Point
+1. **Landing (`/`)** — "Find the government schemes you may qualify for." Point
    out the scheme count and "Start assessment."
 2. **Assessment (`/assessment`)** — Don't fill the form live. Scroll (or click "In a
    hurry? Jump to a demo profile") straight to the three demo profile cards and click

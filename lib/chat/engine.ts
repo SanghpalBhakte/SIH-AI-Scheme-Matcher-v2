@@ -200,7 +200,7 @@ export function answerQuery(rawInput: string, context: ChatAppContext, session: 
       if (!activeScheme) return { text: askWhichScheme(schemes), nextSession } // unreachable, see `intent` above
       if (!context.completeProfile) {
         return {
-          text: `I can check whether you're eligible for ${activeScheme.name} once your profile is complete, so finish the assessment first (it takes a few minutes).`,
+          text: `I can check how well ${activeScheme.name} fits you once your profile is complete, so finish the assessment first (it takes a few minutes).`,
           actions: [{ label: 'Complete assessment', href: '/assessment' }],
           nextSession,
         }
