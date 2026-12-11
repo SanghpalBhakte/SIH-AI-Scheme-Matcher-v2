@@ -7,7 +7,7 @@ export const SITE_NAME = 'SchemeSetu'
 export const SITE_DESCRIPTION =
   'Find government schemes you may qualify for, with a clear reason for each match. A Smart India Hackathon prototype (SIH26092) for first-time and marginalised entrepreneurs.'
 
-const OG_IMAGE = { url: '/opengraph-image', width: 1200, height: 630, alt: 'SchemeSetu: find the government schemes you’re eligible for' }
+const OG_IMAGE = { url: '/opengraph-image', width: 1200, height: 630, alt: 'SchemeSetu: find the government schemes you may qualify for' }
 
 /**
  * Metadata for one route. A child route's `openGraph` replaces the root

@@ -5,7 +5,7 @@ import { schemes } from '@/data/schemes'
 
 // The picture that shows up when someone shares a SchemeSetu link.
 // Built once at build time from the same fonts and colours as the site.
-export const alt = 'SchemeSetu: find the government schemes you’re eligible for'
+export const alt = 'SchemeSetu: find the government schemes you may qualify for'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -51,7 +51,7 @@ export default async function OpengraphImage() {
 
         <div style={{ display: 'flex', flexDirection: 'column', maxWidth: 820 }}>
           <div style={{ fontFamily: 'Fraunces', fontSize: 70, lineHeight: 1.08, letterSpacing: -1 }}>
-            Find the government schemes you’re actually eligible for
+            Find the government schemes you may qualify for
           </div>
           <div style={{ width: 96, height: 6, background: gold, marginTop: 28, borderRadius: 3 }} />
         </div>
