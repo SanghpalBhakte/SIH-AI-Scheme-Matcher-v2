@@ -21,15 +21,16 @@ name: Reseed Supabase schemes
 # A manual "Run workflow" without the secrets still fails loudly.
 # Seeding is idempotent, so both repos reseeding would also be safe.
 #
-# Triggered only after CI (.github/workflows/ci.yml) finishes
-# successfully on main, so a broken build or a failed engine-
-# verification check can never push its data live — and via
-# workflow_dispatch for an on-demand manual reseed.
+# CI calls this only after a verified push changes the seed inputs.
+# After a failed sync, restore connectivity and rerun that job or dispatch
+# manually on main. Unrelated pushes do not retry database writes.
 on:
-  workflow_run:
-    workflows: [CI]
-    branches: [main]
-    types: [completed]
+  workflow_call:
+    secrets:
+      SUPABASE_URL:
+        required: false
+      SUPABASE_SERVICE_ROLE_KEY:
+        required: false
   workflow_dispatch: {}
 
 # One reseed at a time per repo; a newer run waits rather than racing.
@@ -39,7 +40,7 @@ concurrency:
 
 jobs:
   reseed:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     steps:
       - name: Check Supabase secrets are configured in this repo
@@ -61,12 +62,10 @@ jobs:
           fi
           echo "::warning title=Reseed skipped::${msg} Nothing in Supabase was changed. Fine if another repo with the secrets reseeds; otherwise add them under Settings -> Secrets and variables -> Actions."
 
-      # Seed exactly the commit CI just verified (on workflow_run the
-      # default checkout would be the latest main, which may be newer).
       - uses: actions/checkout@v5
         if: steps.secrets.outputs.configured == 'true'
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
 
       - uses: actions/setup-node@v5
         if: steps.secrets.outputs.configured == 'true'

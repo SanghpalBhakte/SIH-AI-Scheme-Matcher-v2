@@ -15,9 +15,31 @@ on:
 
 jobs:
   verify:
+    outputs:
+      sync: ${{ steps.schemes.outputs.changed }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '1' }}
+
+      # Compare the full push so an earlier data edit survives a final docs commit.
+      - name: Check for scheme changes
+        if: github.event_name == 'push'
+        id: schemes
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -eu
+          if [[ "$BEFORE" == 0000000000000000000000000000000000000000 ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          elif git diff --quiet "$BEFORE" "$GITHUB_SHA" -- data/schemes.ts scripts/seed-supabase-schemes.ts; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            status=$?
+            if [[ "$status" != 1 ]]; then exit "$status"; fi
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/setup-node@v5
         with:
@@ -40,3 +62,12 @@ jobs:
 
       - name: Verify chat engine
         run: npm run verify:chat-engine
+
+
+  reseed:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.verify.outputs.sync == 'true'
+    uses: ./.github/workflows/reseed-supabase.yml
+    secrets:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
